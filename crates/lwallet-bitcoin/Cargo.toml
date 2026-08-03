@@ -1,0 +1,15 @@
+[package]
+name = "lwallet-bitcoin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Offline Bitcoin PSBT analysis adapter for LWallet"
+
+[dependencies]
+bitcoin = { workspace = true, features = ["std"] }
+lwallet-core = { path = "../lwallet-core" }
+sha2.workspace = true
+
+[lints]
+workspace = true
