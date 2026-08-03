@@ -1,0 +1,86 @@
+#![forbid(unsafe_code)]
+#![doc = "End-to-end tests against the compiled command-line artifact."]
+
+use std::fs;
+use std::process::Command;
+
+use bitcoin::absolute::LockTime;
+use bitcoin::hashes::Hash;
+use bitcoin::psbt::Psbt;
+use bitcoin::transaction::Version;
+use bitcoin::{Amount, OutPoint, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Txid, Witness};
+
+fn witness_script(byte: u8) -> ScriptBuf {
+    let mut bytes = vec![byte; 34];
+    bytes[0] = 0;
+    bytes[1] = 32;
+    ScriptBuf::from_bytes(bytes)
+}
+
+fn script_hex(script: &ScriptBuf) -> String {
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    let mut output = String::with_capacity(script.len() * 2);
+    for byte in script.as_bytes() {
+        output.push(char::from(DIGITS[usize::from(byte >> 4)]));
+        output.push(char::from(DIGITS[usize::from(byte & 0x0f)]));
+    }
+    output
+}
+
+#[test]
+fn packaged_binary_inspects_psbt() -> Result<(), Box<dyn std::error::Error>> {
+    let owned = witness_script(1);
+    let change = witness_script(3);
+    let transaction = Transaction {
+        version: Version::TWO,
+        lock_time: LockTime::ZERO,
+        input: vec![TxIn {
+            previous_output: OutPoint::new(Txid::from_byte_array([9; 32]), 0),
+            script_sig: ScriptBuf::new(),
+            sequence: Sequence::ENABLE_RBF_NO_LOCKTIME,
+            witness: Witness::new(),
+        }],
+        output: vec![
+            TxOut {
+                value: Amount::from_sat(50_000),
+                script_pubkey: witness_script(2),
+            },
+            TxOut {
+                value: Amount::from_sat(49_000),
+                script_pubkey: change.clone(),
+            },
+        ],
+    };
+    let mut psbt = Psbt::from_unsigned_tx(transaction)?;
+    psbt.inputs[0].witness_utxo = Some(TxOut {
+        value: Amount::from_sat(100_000),
+        script_pubkey: owned.clone(),
+    });
+
+    let path = std::env::temp_dir().join(format!("lwallet-e2e-{}.psbt", std::process::id()));
+    fs::write(&path, psbt.serialize())?;
+    let output = Command::new(env!("CARGO_BIN_EXE_lwallet-cli"))
+        .args([
+            "inspect",
+            path.to_str().ok_or("non-UTF-8 temporary path")?,
+            "--owned-script",
+            &script_hex(&owned),
+            "--policy-id",
+            &"04".repeat(32),
+            "--change-script",
+            &script_hex(&change),
+            "--max-fee-sat",
+            "2000",
+            "--max-fee-rate",
+            "100",
+        ])
+        .output()?;
+    fs::remove_file(path)?;
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8(output.stdout)?;
+    assert!(stdout.contains("AUTHORIZED FOR DISPLAY — NOT SIGNED"));
+    assert!(stdout.contains("fee: 1000 sat"));
+    assert!(stdout.contains("display_commitment:"));
+    Ok(())
+}

@@ -1,0 +1,15 @@
+[package]
+name = "lwallet-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Non-signing reference CLI for LWallet PSBT inspection"
+
+[dependencies]
+bitcoin = { workspace = true, features = ["std"] }
+lwallet-bitcoin = { path = "../../crates/lwallet-bitcoin" }
+lwallet-core = { path = "../../crates/lwallet-core" }
+
+[lints]
+workspace = true
