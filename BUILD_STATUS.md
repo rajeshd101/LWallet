@@ -46,7 +46,7 @@ Updated: 2026-08-03
   - accepts bounded derivation ranges and fee limits;
   - emits a display authorization summary and display commitment;
   - never signs or handles seed material.
-- Fifty-five unit, adversarial, malformed-corpus, portability, library end-to-end,
+- Fifty-six unit, adversarial, official-vector, malformed-corpus, portability, library end-to-end,
   and compiled-binary end-to-end tests.
 - Bounded multi-frame transport assembly with request binding, complete frame digests, duplicate rejection, out-of-order assembly, and incomplete-set rejection.
 - Fail-closed signer approval state machine binding policy approval, display commitment, user presence, transaction digest, session ID, and a typed secure-element command.
