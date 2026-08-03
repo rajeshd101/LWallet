@@ -1,6 +1,6 @@
 # LWallet Foundational Security Controls
 
-Status: mandatory engineering baseline  
+Status: mandatory engineering baseline
 Applies to: architecture, firmware, hardware, manufacturing, companion software, releases, and recovery
 
 ## Core rule

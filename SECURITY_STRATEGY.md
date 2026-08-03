@@ -1,7 +1,7 @@
 # LWallet: Security and Post-Quantum Strategy
 
-Version: research draft 0.1  
-Date: 2026-08-01  
+Version: research draft 0.1
+Date: 2026-08-01
 Status: strategy and validation plan; not a security claim or production specification
 
 ## 1. Executive decision

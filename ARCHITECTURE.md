@@ -1,7 +1,7 @@
 # LWallet Reference Architecture
 
-Version: 0.1 architecture review draft  
-Scope: Bitcoin-first offline signing system for 64-bit Mac and Linux computers  
+Version: 0.1 architecture review draft
+Scope: Bitcoin-first offline signing system for 64-bit Mac and Linux computers
 Language: stable Rust; signer firmware uses `#![no_std]`
 
 ## 1. Architecture decision

@@ -1,6 +1,6 @@
 # Mac and Linux Hardware Policy
 
-Status: mandatory fail-closed hardware decision  
+Status: mandatory fail-closed hardware decision
 Decision: LWallet may perform secret-bearing operations on Mac and Linux only when every mandatory hardware capability is present, enabled, healthy, and verified.
 
 ## No-bypass rule
