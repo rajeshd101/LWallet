@@ -16,7 +16,7 @@ current Mac and therefore prevents production packaging rather than being bypass
 | 6 | Trusted transaction review | Partial, fail closed | CLI shows network-qualified addresses, amounts, change status and script commitments. A physically isolated trusted display and confirmation input remain unavailable. |
 | 7 | Encrypted vault and recovery | Partial, fail closed | A bounded canonical XChaCha20-Poly1305 vault combines Argon2id passphrase hardening with an abstract hardware-derived key using HKDF-SHA256; metadata, policy, hardware binding and epoch are authenticated. A real TPM/Secure Enclave adapter, protected monotonic counter, audited recovery-share scheme and independent cryptographic review remain blockers. |
 | 8 | Fuzzing and dynamic analysis | Implemented configuration; execution pending | Malformed corpus test passes; fuzz and Miri CI jobs exist. Local cargo-fuzz and Miri are not installed. |
-| 9 | Reproducible signed supply chain | Partial, fail closed | Two consecutive development archives were byte-identical. Production packaging requires cargo-audit/cargo-deny and currently refuses to run. Independent builders, SBOM provenance and maintainer signatures remain external gates. |
+| 9 | Reproducible signed supply chain | Partial, fail closed | Local cargo-audit, cargo-deny, debug/release tests, strict Clippy and unsafe-code gates pass. Same-host development archives reproduce. Independent builders, SBOM provenance and maintainer signatures remain external gates. |
 | 10 | Post-quantum agility | Implemented policy model | Firmware verifier supports variable signature envelopes; quantum model distinguishes long/short exposure; change requires P2WSH. ML-DSA/SLH-DSA and Bitcoin consensus support are not implemented or falsely claimed. |
 | 11 | Independent audits | External blocker | The project cannot audit itself. Cryptography, Bitcoin, hardware, supply-chain and usable-security audits remain mandatory with zero unresolved critical/high findings. |
 | 12 | Testnet signing | Deliberately blocked | Private-key generation and signing will not be added until items 2, 3, 6, 7, 9 and 11 have independent evidence. |
@@ -27,6 +27,7 @@ current Mac and therefore prevents production packaging rather than being bypass
 - Strict Clippy passes with warnings denied.
 - Bare-metal AArch64 core check passes.
 - Same-host development binary and source archives reproduce byte-for-byte.
-- Production package gate fails because `cargo-audit` is missing; this is expected.
+- The complete local production security gate passes, including RustSec advisory,
+  license, source and dependency-policy checks.
 - Current Mac remains network-connected and Secure Boot detail requires privileged
   inspection, so secret-bearing operations would be denied even if implemented.

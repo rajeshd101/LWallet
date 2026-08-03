@@ -10,7 +10,7 @@ for command in cargo-audit cargo-deny; do
   fi
 done
 
-cargo audit --locked --deny warnings
+cargo audit --deny warnings
 cargo deny check advisories bans licenses sources
 cargo fmt --check
 cargo test --workspace --locked

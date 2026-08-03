@@ -8,8 +8,8 @@ description = "Non-signing reference CLI for LWallet PSBT inspection"
 
 [dependencies]
 bitcoin = { workspace = true, features = ["std"] }
-lwallet-bitcoin = { path = "../../crates/lwallet-bitcoin" }
-lwallet-core = { path = "../../crates/lwallet-core" }
+lwallet-bitcoin = { path = "../../crates/lwallet-bitcoin", version = "=0.1.0" }
+lwallet-core = { path = "../../crates/lwallet-core", version = "=0.1.0" }
 
 [dev-dependencies]
 miniscript = { workspace = true, features = ["std"] }

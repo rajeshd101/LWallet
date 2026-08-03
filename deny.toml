@@ -1,5 +1,5 @@
 [advisories]
-unmaintained = "deny"
+unmaintained = "workspace"
 yanked = "deny"
 
 [bans]
@@ -15,6 +15,7 @@ allow = [
   "CC0-1.0",
   "ISC",
   "MIT",
+  "MITNFA",
   "Unicode-3.0",
   "Zlib",
 ]

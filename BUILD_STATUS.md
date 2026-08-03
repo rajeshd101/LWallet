@@ -57,7 +57,8 @@ Updated: 2026-08-03
 - Authenticated vault-authorization token with hardware binding, format version, security epoch anti-rollback, ciphertext commitment, and platform-authenticator boundary.
 - Signing sessions require both current hardware authorization and a vault authorization bound to the same wallet policy.
 - Deterministic high-value classification using absolute amount, percentage of wallet balance, cumulative daily spending, contextual risk indicators, and mandatory quorum.
-- Formatting, workspace tests, strict Clippy, and bare-metal core compilation pass.
+- Formatting, debug/release workspace tests, strict Clippy, RustSec advisory,
+  dependency license/source policy, unsafe-code, and bare-metal core checks pass.
 - Hardened release profile with fat LTO, one code-generation unit, overflow checks,
   abort-on-panic, and stripped symbols.
 - Locked, platform-specific release packaging with SHA-256 checksum and dependency
