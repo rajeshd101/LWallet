@@ -14,7 +14,8 @@ See [PLATFORM_SUPPORT.md](PLATFORM_SUPPORT.md).
 The repository contains the first non-signing vertical slice:
 
 - `lwallet-core`: safe Rust, `no_std`, fixed-capacity policy and display-commitment logic.
-- `lwallet-bitcoin`: offline PSBT analysis, verified UTXO totals, local input ownership and change classification.
+- `lwallet-bitcoin`: offline PSBT analysis and ownership/change derivation from authenticated, checksummed ranged descriptors.
+- `lwallet-vault`: XChaCha20-Poly1305 vault encryption combining Argon2id passphrase hardening with a hardware-derived key.
 - `lwallet-cli`: reference PSBT inspection tool.
 
 The code deliberately does **not** generate keys or sign mainnet transactions. Hardware entropy, secure-element selection, display binding, physical confirmation and fault/side-channel testing must be completed before production signing is introduced.
@@ -60,14 +61,20 @@ mode; there is no override.
 ```sh
 cargo run -p lwallet-cli -- inspect unsigned.psbt \
   --network bitcoin \
-  --policy-id 0404040404040404040404040404040404040404040404040404040404040404 \
-  --owned-script 0014... \
-  --change-script 0020... \
+  --policy-id <descriptor-policy-commitment> \
+  --external-descriptor 'wsh(.../0/*)#checksum' \
+  --change-descriptor 'wsh(.../1/*)#checksum' \
+  --range-start 0 \
+  --range-end 1000 \
   --max-fee-sat 100000 \
   --max-fee-rate 200
 ```
 
-Input must be binary PSBT data. Every funding script must match an `--owned-script`; change is recognized only from `--change-script`. Successful output means “authorized for trusted display,” not signed.
+Input must be binary PSBT data. Descriptors must carry valid BIP 380 checksums,
+use native P2WSH, include key-origin information, match the selected Bitcoin
+network, and contain a ranged wildcard. The policy ID commits to both descriptors
+and the exact derivation range. Successful output means “authorized for trusted
+display,” not signed.
 
 ## Build a release package
 

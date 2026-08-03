@@ -1,6 +1,6 @@
 # LWallet Build Status
 
-Updated: 2026-08-02
+Updated: 2026-08-03
 
 ## Implemented
 
@@ -22,21 +22,29 @@ Updated: 2026-08-02
   - binary PSBT parsing through pinned `rust-bitcoin` 0.32.7;
   - 1 MiB PSBT limit and 256-input limit;
   - verified input UTXO totals;
-  - local input-script ownership enforcement;
-  - local change-script classification;
+  - authenticated BIP 380 checksummed descriptors;
+  - bounded ranged external/change derivation with complete key origins;
+  - local input ownership and change classification from derived scripts;
   - duplicate-input rejection;
   - legacy input rejection when the complete previous transaction is missing;
   - conflicting UTXO metadata rejection;
   - v1 sighash allowlist limited to default/all semantics;
   - negative-fee and arithmetic-overflow rejection;
   - compile-time output bound.
+- `lwallet-vault`:
+  - canonical bounded XChaCha20-Poly1305 encrypted format;
+  - Argon2id passphrase hardening at 64 MiB and three iterations;
+  - HKDF-SHA256 combination with a hardware-derived non-exportable key;
+  - authenticated policy, hardware identity, security epoch and vault lineage;
+  - rollback, binding, malformed-input and tamper rejection;
+  - compiler-resistant secret-key and plaintext zeroization.
 - `lwallet-cli`:
   - reads binary PSBT files;
-  - requires explicit locally committed owned scripts;
-  - accepts local change scripts and fee limits;
+  - requires authenticated external/change descriptors and their policy commitment;
+  - accepts bounded derivation ranges and fee limits;
   - emits a display authorization summary and display commitment;
   - never signs or handles seed material.
-- Forty-eight unit, adversarial, malformed-corpus, portability, library end-to-end,
+- Fifty-two unit, adversarial, malformed-corpus, portability, library end-to-end,
   and compiled-binary end-to-end tests.
 - Bounded multi-frame transport assembly with request binding, complete frame digests, duplicate rejection, out-of-order assembly, and incomplete-set rejection.
 - Fail-closed signer approval state machine binding policy approval, display commitment, user presence, transaction digest, session ID, and a typed secure-element command.
@@ -77,7 +85,7 @@ Updated: 2026-08-02
 - Secure-element integration.
 - QR camera/image decoder and physical optical transport. The bounded logical framing layer is implemented.
 - Trusted display and physical-confirmation hardware.
-- Descriptor derivation and ranged change detection.
+- Production hardware-backed descriptor and vault enrollment ceremony.
 - Secure boot, measured boot, update signing, or anti-rollback hardware.
 - Recovery shares.
 - Multisig coordinator.
@@ -92,7 +100,7 @@ These are excluded because implementing them before hardware, entropy, secure-el
 Architecture Gate B must select:
 
 1. macOS Secure Enclave/Keychain wrapping integration and Linux TPM 2.0/LUKS2 wrapping integration.
-2. Portable encrypted-vault format and memory-lock/dump-protection behavior.
+2. TPM 2.0 and Secure Enclave adapters, protected counters, and memory-lock/dump-protection behavior.
 3. Desktop display/input hardening and independent high-value verification ceremony.
 4. Two independent physical entropy sources and conditioning design.
 5. QR codec/framing limits.

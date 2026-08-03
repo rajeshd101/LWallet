@@ -4,6 +4,11 @@ Version: 0.1 architecture review draft
 Scope: Bitcoin-first offline signing system for 64-bit Mac and Linux computers
 Language: stable Rust; signer firmware uses `#![no_std]`
 
+Implemented software boundaries currently include `lwallet-core`,
+`lwallet-bitcoin`, `lwallet-vault`, and the non-signing `lwallet-cli`. Components
+requiring physical trusted hardware remain architectural requirements and cannot
+be satisfied by a software fallback.
+
 ## 1. Architecture decision
 
 LWallet is split into independent security domains so compromise of the online computer cannot reveal keys or silently authorize a different transaction.
