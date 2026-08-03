@@ -8,6 +8,12 @@ use hkdf::Hkdf;
 use sha2::{Digest, Sha256};
 use zeroize::{Zeroize, Zeroizing};
 
+mod bip39_passphrase;
+
+pub use bip39_passphrase::{
+    Bip39Error, derive_bip39_seed_for_creation, derive_bip39_seed_for_recovery,
+};
+
 const MAGIC: [u8; 4] = *b"LWVT";
 const VERSION: u16 = 1;
 const SUITE_XCHACHA20_POLY1305: u16 = 1;

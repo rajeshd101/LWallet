@@ -20,6 +20,13 @@ The repository contains the first non-signing vertical slice:
 
 The code deliberately does **not** generate keys or sign mainnet transactions. Hardware entropy, secure-element selection, display binding, physical confirmation and fault/side-channel testing must be completed before production signing is introduced.
 
+The vault library accepts the optional BIP39 mnemonic passphrase commonly called
+the "25th word." It accepts any UTF-8 string (including an empty string), applies
+BIP39 NFKD normalization, requires matching confirmation during creation, derives
+the standard PBKDF2-HMAC-SHA512 seed, and zeroizes returned seed material. The
+passphrase must never be stored with the 24-word mnemonic. Every passphrase creates
+a valid different wallet, so recovery must verify a known descriptor or address.
+
 ## Verify
 
 ```sh

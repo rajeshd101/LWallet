@@ -8,6 +8,7 @@ description = "Authenticated portable vault encryption for LWallet"
 
 [dependencies]
 argon2.workspace = true
+bip39.workspace = true
 chacha20poly1305 = { workspace = true, features = ["alloc"] }
 hkdf.workspace = true
 sha2.workspace = true

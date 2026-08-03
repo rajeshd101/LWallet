@@ -23,7 +23,7 @@ current Mac and therefore prevents production packaging rather than being bypass
 
 ## Current local evidence
 
-- 52 tests pass.
+- 55 tests pass.
 - Strict Clippy passes with warnings denied.
 - Bare-metal AArch64 core check passes.
 - Same-host development binary and source archives reproduce byte-for-byte.
