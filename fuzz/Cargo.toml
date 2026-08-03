@@ -1,0 +1,22 @@
+[package]
+name = "lwallet-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+lwallet-bitcoin = { path = "../crates/lwallet-bitcoin" }
+lwallet-core = { path = "../crates/lwallet-core" }
+
+[[bin]]
+name = "psbt_analysis"
+path = "fuzz_targets/psbt_analysis.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
