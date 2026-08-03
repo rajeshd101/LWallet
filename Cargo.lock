@@ -195,6 +195,7 @@ version = "0.1.0"
 dependencies = [
  "bitcoin",
  "lwallet-core",
+ "miniscript",
  "sha2",
 ]
 
@@ -205,6 +206,7 @@ dependencies = [
  "bitcoin",
  "lwallet-bitcoin",
  "lwallet-core",
+ "miniscript",
 ]
 
 [[package]]
@@ -213,6 +215,17 @@ version = "0.1.0"
 dependencies = [
  "sha2",
  "zeroize",
+]
+
+[[package]]
+name = "miniscript"
+version = "13.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cd35e2c377504e50159561884b03610711db6c2fec6c89f2b98d94016684726b"
+dependencies = [
+ "bech32",
+ "bitcoin",
+ "hex-conservative 1.2.0",
 ]
 
 [[package]]

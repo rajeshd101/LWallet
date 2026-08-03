@@ -9,6 +9,7 @@ description = "Offline Bitcoin PSBT analysis adapter for LWallet"
 [dependencies]
 bitcoin = { workspace = true, features = ["std"] }
 lwallet-core = { path = "../lwallet-core" }
+miniscript = { workspace = true, features = ["std"] }
 sha2.workspace = true
 
 [lints]

@@ -1,11 +1,15 @@
 #![forbid(unsafe_code)]
 #![doc = "Bitcoin PSBT analysis for the offline `LWallet` domain."]
 
+mod descriptor;
+
 use bitcoin::hashes::Hash;
 use bitcoin::psbt::Psbt;
 use bitcoin::{Address, Network as BitcoinNetwork, ScriptBuf, Transaction, TxOut};
 use lwallet_core::{Network, Output, OutputKind, PolicyError, TransactionSummary};
 use sha2::{Digest, Sha256};
+
+pub use descriptor::{DescriptorPolicy, DescriptorPolicyError, descriptor_policy_id};
 
 /// Maximum PSBT bytes accepted by the reference implementation.
 pub const MAX_PSBT_BYTES: usize = 1_048_576;

@@ -3,12 +3,19 @@
 
 use std::fs;
 use std::process::Command;
+use std::str::FromStr;
 
 use bitcoin::absolute::LockTime;
 use bitcoin::hashes::Hash;
 use bitcoin::psbt::Psbt;
 use bitcoin::transaction::Version;
 use bitcoin::{Amount, OutPoint, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Txid, Witness};
+use lwallet_bitcoin::{DescriptorPolicy, descriptor_policy_id};
+use lwallet_core::Network;
+use miniscript::Descriptor;
+use miniscript::descriptor::DescriptorPublicKey;
+
+const XPUB: &str = "xpub6ERApfZwUNrhLCkDtcHTcxd75RbzS1ed54G1LkBUHQVHQKqhMkhgbmJbZRkrgZw4koxb5JaHWkY4ALHY2grBGRjaDMzQLcgJvLJuZZvRcEL";
 
 fn witness_script(byte: u8) -> ScriptBuf {
     let mut bytes = vec![byte; 34];
@@ -17,10 +24,15 @@ fn witness_script(byte: u8) -> ScriptBuf {
     ScriptBuf::from_bytes(bytes)
 }
 
-fn script_hex(script: &ScriptBuf) -> String {
+fn canonical_descriptor(branch: u32) -> Result<String, Box<dyn std::error::Error>> {
+    let raw = format!("wsh(pk([d34db33f/44'/0'/0']{XPUB}/{branch}/*))");
+    Ok(Descriptor::<DescriptorPublicKey>::from_str(&raw)?.to_string())
+}
+
+fn bytes_hex(bytes: &[u8]) -> String {
     const DIGITS: &[u8; 16] = b"0123456789abcdef";
-    let mut output = String::with_capacity(script.len() * 2);
-    for byte in script.as_bytes() {
+    let mut output = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
         output.push(char::from(DIGITS[usize::from(byte >> 4)]));
         output.push(char::from(DIGITS[usize::from(byte & 0x0f)]));
     }
@@ -29,8 +41,25 @@ fn script_hex(script: &ScriptBuf) -> String {
 
 #[test]
 fn packaged_binary_inspects_psbt() -> Result<(), Box<dyn std::error::Error>> {
-    let owned = witness_script(1);
-    let change = witness_script(3);
+    let external_descriptor = canonical_descriptor(0)?;
+    let change_descriptor = canonical_descriptor(1)?;
+    let policy_id = descriptor_policy_id(
+        Network::Bitcoin,
+        &external_descriptor,
+        &change_descriptor,
+        0,
+        20,
+    );
+    let descriptor_policy = DescriptorPolicy::new(
+        policy_id,
+        Network::Bitcoin,
+        &external_descriptor,
+        &change_descriptor,
+        0,
+        20,
+    )?;
+    let owned = descriptor_policy.external_script(0)?;
+    let change = descriptor_policy.change_script(0)?;
     let transaction = Transaction {
         version: Version::TWO,
         lock_time: LockTime::ZERO,
@@ -63,12 +92,16 @@ fn packaged_binary_inspects_psbt() -> Result<(), Box<dyn std::error::Error>> {
         .args([
             "inspect",
             path.to_str().ok_or("non-UTF-8 temporary path")?,
-            "--owned-script",
-            &script_hex(&owned),
             "--policy-id",
-            &"04".repeat(32),
-            "--change-script",
-            &script_hex(&change),
+            &bytes_hex(&policy_id),
+            "--external-descriptor",
+            &external_descriptor,
+            "--change-descriptor",
+            &change_descriptor,
+            "--range-start",
+            "0",
+            "--range-end",
+            "20",
             "--max-fee-sat",
             "2000",
             "--max-fee-rate",

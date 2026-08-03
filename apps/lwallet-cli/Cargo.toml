@@ -11,5 +11,8 @@ bitcoin = { workspace = true, features = ["std"] }
 lwallet-bitcoin = { path = "../../crates/lwallet-bitcoin" }
 lwallet-core = { path = "../../crates/lwallet-core" }
 
+[dev-dependencies]
+miniscript = { workspace = true, features = ["std"] }
+
 [lints]
 workspace = true

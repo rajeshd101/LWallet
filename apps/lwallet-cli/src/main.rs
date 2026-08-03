@@ -8,9 +8,8 @@ use std::env;
 use std::fs;
 use std::process::ExitCode;
 
-use bitcoin::ScriptBuf;
 use bitcoin::hex::FromHex;
-use lwallet_bitcoin::{ScriptPolicy, analyze_psbt_with_review};
+use lwallet_bitcoin::{DescriptorPolicy, analyze_psbt_with_review};
 use lwallet_core::{Network, OutputKind, Policy, compute_display_commitment};
 
 const MAX_OUTPUTS: usize = 32;
@@ -44,8 +43,10 @@ fn run() -> Result<(), String> {
     let mut max_fee_sat = 100_000_u64;
     let mut max_fee_rate = 200_u64;
     let mut policy_id = None;
-    let mut owned_scripts = Vec::new();
-    let mut change_scripts = Vec::new();
+    let mut external_descriptor = None;
+    let mut change_descriptor = None;
+    let mut range_start = None;
+    let mut range_end = None;
 
     while let Some(flag) = args.next() {
         let value = args
@@ -56,25 +57,35 @@ fn run() -> Result<(), String> {
             "--max-fee-sat" => max_fee_sat = parse_u64(&value, &flag)?,
             "--max-fee-rate" => max_fee_rate = parse_u64(&value, &flag)?,
             "--policy-id" => policy_id = Some(parse_32_bytes(&value, &flag)?),
-            "--owned-script" => owned_scripts.push(parse_script(&value)?),
-            "--change-script" => change_scripts.push(parse_script(&value)?),
+            "--external-descriptor" => external_descriptor = Some(value),
+            "--change-descriptor" => change_descriptor = Some(value),
+            "--range-start" => range_start = Some(parse_u32(&value, &flag)?),
+            "--range-end" => range_end = Some(parse_u32(&value, &flag)?),
             _ => return Err(format!("unknown flag: {flag}")),
         }
     }
-    if owned_scripts.is_empty() {
-        return Err("at least one --owned-script is required; the signer never trusts host ownership claims".to_owned());
-    }
     let policy_id = policy_id.ok_or_else(|| "--policy-id is mandatory".to_owned())?;
+    let external_descriptor =
+        external_descriptor.ok_or_else(|| "--external-descriptor is mandatory".to_owned())?;
+    let change_descriptor =
+        change_descriptor.ok_or_else(|| "--change-descriptor is mandatory".to_owned())?;
+    let range_start = range_start.ok_or_else(|| "--range-start is mandatory".to_owned())?;
+    let range_end = range_end.ok_or_else(|| "--range-end is mandatory".to_owned())?;
 
     let bytes =
         fs::read(&psbt_path).map_err(|error| format!("cannot read {psbt_path}: {error}"))?;
-    let mut script_policy = ScriptPolicy::new(network, policy_id);
-    for script in owned_scripts {
-        script_policy.add_owned_input_script(script);
-    }
-    for script in change_scripts {
-        script_policy.add_change_script(script);
-    }
+    let descriptor_policy = DescriptorPolicy::new(
+        policy_id,
+        network,
+        &external_descriptor,
+        &change_descriptor,
+        range_start,
+        range_end,
+    )
+    .map_err(|error| format!("descriptor policy rejected: {error:?}"))?;
+    let script_policy = descriptor_policy
+        .derive_script_policy()
+        .map_err(|error| format!("descriptor derivation failed: {error:?}"))?;
 
     let (summary, reviews) = analyze_psbt_with_review::<MAX_OUTPUTS>(&bytes, &script_policy)
         .map_err(|error| format!("PSBT rejected: {error:?}"))?;
@@ -113,7 +124,7 @@ fn run() -> Result<(), String> {
 }
 
 fn usage() -> String {
-    "LWallet offline PSBT inspector (non-signing)\n\nusage:\n  lwallet-cli inspect <binary.psbt> --policy-id <64-hex> --owned-script <hex> [--change-script <hex>] [--network bitcoin|testnet|signet|regtest] [--max-fee-sat N] [--max-fee-rate N]\n  lwallet-cli --help\n  lwallet-cli --version".to_owned()
+    "LWallet offline PSBT inspector (non-signing)\n\nusage:\n  lwallet-cli inspect <binary.psbt> --policy-id <64-hex> --external-descriptor <checksummed-wsh> --change-descriptor <checksummed-wsh> --range-start N --range-end N [--network bitcoin|testnet|signet|regtest] [--max-fee-sat N] [--max-fee-rate N]\n  lwallet-cli --help\n  lwallet-cli --version".to_owned()
 }
 
 fn parse_network(value: &str) -> Result<Network, String> {
@@ -132,10 +143,10 @@ fn parse_u64(value: &str, flag: &str) -> Result<u64, String> {
         .map_err(|_| format!("invalid integer for {flag}: {value}"))
 }
 
-fn parse_script(value: &str) -> Result<ScriptBuf, String> {
-    Vec::<u8>::from_hex(value)
-        .map(ScriptBuf::from_bytes)
-        .map_err(|error| format!("invalid script hex: {error}"))
+fn parse_u32(value: &str, flag: &str) -> Result<u32, String> {
+    value
+        .parse()
+        .map_err(|_| format!("invalid integer for {flag}: {value}"))
 }
 
 fn parse_32_bytes(value: &str, flag: &str) -> Result<[u8; 32], String> {
